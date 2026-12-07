@@ -329,6 +329,7 @@ void render_azimuthal_grid(WINDOW *win, const struct Conf *config)
             free(label);
         }
     }
+    free(angles);
 
     // while (angle <= 90.0)
     // {

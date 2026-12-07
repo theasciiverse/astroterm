@@ -41,6 +41,23 @@ static void render_metadata(WINDOW *win, const struct Conf *config);
 
 // Track if we need to resize the curses window
 static volatile bool perform_resize = false;
+// Set by SIGINT, SIGTERM or SIGHUP: leave the render loop and put the
+// terminal back
+static volatile sig_atomic_t quit_requested = 0;
+static void catch_quit(int sig)
+{
+    (void)sig;
+    quit_requested = 1;
+}
+#ifdef _WIN32
+// Ctrl+C and Ctrl+Break, and the console window closing, on Windows
+static BOOL WINAPI catch_console_ctrl(DWORD type)
+{
+    (void)type;
+    quit_requested = 1;
+    return TRUE;
+}
+#endif
 #ifdef _WIN32
 // Track console size on windows
 static COORD winsize;
@@ -119,11 +136,19 @@ int main(int argc, char *argv[])
     setlocale(LC_ALL, ""); // Required for unicode rendering
 #ifndef _WIN32
     signal(SIGWINCH, catch_winch); // Capture window resizes
+    signal(SIGHUP, catch_quit);
 #endif
+    // Set before initscr() so curses keeps them
+    signal(SIGINT, catch_quit);
+    signal(SIGTERM, catch_quit);
     tzset(); // Initialize timezone information
 
     // Ncurses initialization
     ncurses_init(config.color);
+#ifdef _WIN32
+    // Registered after PDCurses' own handler, so it is asked first
+    SetConsoleCtrlHandler(catch_console_ctrl, TRUE);
+#endif
 
     // Main (projection) window
     WINDOW *main_win = newwin(0, 0, 0, 0);
@@ -196,7 +221,7 @@ int main(int argc, char *argv[])
 
         // Exit if ESC or q is pressed
         int ch = getch();
-        if (ch != ERR && (ch == 27 || ch == 'q' || config.quit_on_any))
+        if (quit_requested || (ch != ERR && (ch == 27 || ch == 'q' || ch == 3 || config.quit_on_any)))
         {
             break;
         }
@@ -240,6 +265,7 @@ int main(int argc, char *argv[])
     free_planets(planet_table, NUM_PLANETS);
     free_moon_object(moon_object);
     free_star_names(name_table, num_stars);
+    free(num_by_mag);
 
     return EXIT_SUCCESS;
 }
