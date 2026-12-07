@@ -25,3 +25,6 @@ log/
 
 # Local libraries
 deps/
+out/
+stage/
+dist/
