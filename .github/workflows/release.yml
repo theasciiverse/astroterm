@@ -9,7 +9,8 @@
 # downloaded but the compilers and curses. Linux builds run in Alpine and
 # link ncurses statically, so the binaries carry the -musl triple av looks
 # for first. macOS links the system ncurses. Windows is cross-built with
-# MinGW against wide PDCurses (wincon).
+# MinGW against wide PDCurses (wincon). Each job has a time limit, and the
+# release step publishes whatever built.
 
 name: release
 
