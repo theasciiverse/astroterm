@@ -67,3 +67,11 @@ the libraries built in are in `NOTICE`.
   locations and speeds up to 100,000, resized down to 3x2 and back, ends
   with no reports.
 - The Windows build cross-compiles with MinGW against PDCurses 3.9.
+
+## Windows ARM64
+
+- v1.2.0-av.2 adds a native Windows ARM64 build (aarch64-pc-windows-gnu),
+  cross-built like the x64 one, with llvm-mingw 20261202 (pinned by
+  sha256) in place of apt's MinGW-w64; no source change.
+- macOS archives in v1.2.0-av.2 are carried over unchanged from v1.2.0-av.1 (Mac
+  runners oversubscribed; no Mac-side change).
